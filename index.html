@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<title>Calendrier de l'Avent</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c62f3a;--green:#1f7a4a;--gold:#f2c14e;--cream:#fff7e8;--ink:#3a1d10}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#0b1530 radial-gradient(ellipse at top,#24467f,#0b1530 70%) fixed;color:#fff;font-family:Nunito,system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+header{position:relative;z-index:1;text-align:center;padding:calc(18px + env(safe-area-inset-top)) 16px 4px}
+h1{font-family:'Mountains of Christmas',cursive;font-size:clamp(32px,10vw,54px);margin:0;color:var(--gold);text-shadow:0 2px 0 #7a4b00,0 0 18px rgba(242,193,78,.5);line-height:1.05}
+.sub{opacity:.9;margin:6px 0 0;font-size:15px}
+.test{display:inline-block;margin-top:6px;background:#ffdf6b;color:#3a2a00;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800}
+.grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(7px,2.2vw,12px);padding:14px 16px calc(28px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.cell{position:relative;aspect-ratio:1;perspective:500px}
+.inside{position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle,#5a1a20,#1e0608);box-shadow:inset 0 3px 10px rgba(0,0,0,.8);display:grid;place-items:center;font-size:clamp(20px,7vw,34px)}
+.door{position:absolute;inset:0;border-radius:12px;transform-origin:left center;transition:transform .7s cubic-bezier(.3,1.25,.5,1);display:grid;place-items:center;font-family:'Mountains of Christmas',cursive;font-weight:700;font-size:clamp(24px,8vw,40px);color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.45);box-shadow:0 4px 0 rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);cursor:pointer}
+.door::after{content:"";position:absolute;right:7%;top:50%;width:9%;aspect-ratio:1;border-radius:50%;background:var(--gold);box-shadow:0 1px 0 #7a4b00}
+.door span{transition:opacity .2s}
+.c0{background:#c62f3a repeating-linear-gradient(45deg,transparent 0 10px,rgba(255,255,255,.08) 10px 20px)}
+.c1{background:#1f7a4a radial-gradient(rgba(255,255,255,.14) 2px,transparent 2.5px) 0 0/14px 14px}
+.c2{background:#2d5bb5 repeating-linear-gradient(-45deg,transparent 0 8px,rgba(255,255,255,.09) 8px 16px)}
+.c3{background:#8e3fb0 radial-gradient(rgba(255,255,255,.14) 2px,transparent 2.5px) 0 0/12px 12px}
+.big .door{background:#d9a32a repeating-linear-gradient(45deg,transparent 0 9px,rgba(255,255,255,.18) 9px 18px);color:#fff}
+.cell.open .door{transform:rotateY(-105deg)}
+.cell.open .door span{opacity:0}
+.cell.locked .door{filter:saturate(.7) brightness(.82)}
+.cell.today:not(.open) .door{animation:glow 1.5s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 3px var(--gold),0 0 22px 6px rgba(242,193,78,.85)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-6px) rotate(-3deg)}40%{transform:translateX(6px) rotate(3deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;background:#fff;color:var(--ink);font-weight:800;padding:12px 18px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:.3s;z-index:20;text-align:center;width:max-content;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+/* Fenêtre surprise */
+.overlay{position:fixed;inset:0;z-index:10;background:rgba(5,10,30,.78);display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.show{display:flex}
+.card{position:relative;width:min(100%,480px);height:min(88vh,700px);background:var(--cream);color:var(--ink);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.6);border:4px solid var(--gold)}
+.card-head{background:var(--red);color:#fff;text-align:center;padding:6px 44px;font-family:'Mountains of Christmas',cursive;font-size:28px;font-weight:700}
+.x{position:absolute;top:4px;right:6px;width:40px;height:40px;border:0;background:transparent;color:#fff;font-size:26px;cursor:pointer}
+.stage{flex:1;position:relative;overflow:hidden}
+.card-foot{padding:10px 16px 14px;text-align:center;font-weight:800;font-size:17px;line-height:1.3}
+.card-foot p{margin:0 0 10px}
+.btn{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:999px;padding:11px 26px;background:var(--green);color:#fff;box-shadow:0 4px 0 #0e4a2b;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0e4a2b}
+.spark{position:fixed;z-index:11;pointer-events:none;font-size:20px;left:0;top:0}
+
+.night{background:linear-gradient(#0b1033,#2a3170)}
+.paper{background:var(--cream) radial-gradient(rgba(198,47,58,.08) 3px,transparent 3.5px) 0 0/26px 26px}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px}
+.big-emoji{font-size:84px;line-height:1}
+.bounce{animation:bounce 1.2s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-14px) scale(1.06)}}
+.label{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:4px 14px;font-weight:800;margin:14px 0 6px}
+.q{font-size:clamp(20px,5.6vw,26px);font-weight:800;margin:10px 0 18px}
+.a{font-size:clamp(20px,5.6vw,25px);font-weight:800;color:var(--green);margin:18px 0 0}
+.fact{font-size:clamp(18px,5vw,22px);font-weight:700;line-height:1.4;margin:10px 0 0}
+.hidden{display:none}
+.popin{animation:popin .55s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes popin{from{transform:scale(0);opacity:0}}
+.fadein{animation:fadein 1s both}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}}
+.msg{position:absolute;left:0;right:0;text-align:center;font-family:'Mountains of Christmas',cursive;font-weight:700;color:#fff;font-size:clamp(28px,8vw,40px);text-shadow:0 2px 8px rgba(0,0,0,.6);padding:0 12px}
+
+/* Éléments d'animation communs */
+.fall{position:absolute;top:-60px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(var(--dist,800px)) rotate(var(--rot,360deg))}}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 2s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.2;transform:scale(.6)}}
+.ground{position:absolute;left:-10%;right:-10%;bottom:-40px;height:110px;background:#eef4ff;border-radius:50% 50% 0 0}
+
+/* Bonhomme de neige */
+.sm{position:absolute;left:50%;bottom:40px;width:140px;height:300px;margin-left:-70px}
+.sm>*{position:absolute}
+.ball{background:radial-gradient(circle at 35% 30%,#fff,#d7e4f5);border-radius:50%;box-shadow:0 4px 10px rgba(0,0,0,.25);animation:drop .7s cubic-bezier(.4,1.6,.6,1) both}
+@keyframes drop{from{transform:translateY(-420px)}}
+.sm .later{animation:popin .4s cubic-bezier(.3,1.6,.5,1) both}
+.wiggle{animation:wiggle 1s ease-in-out infinite}
+@keyframes wiggle{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+
+/* SVG utilitaires */
+svg.full{position:absolute;inset:0;width:100%;height:100%}
+.bulb{opacity:.2;transition:opacity .2s}
+.bulb.on{opacity:1}
+.party .bulb{animation:blink .7s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.25}}
+.headbob{transform-box:view-box;transform-origin:150px 300px;animation:headbob 2s ease-in-out infinite}
+@keyframes headbob{50%{transform:rotate(4deg) translateY(-6px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:eyeblink 3.5s infinite}
+@keyframes eyeblink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.nose{animation:nose 1s ease-in-out infinite}
+@keyframes nose{50%{filter:drop-shadow(0 0 14px #ff2a2a) drop-shadow(0 0 30px #ff5050)}}
+.dance{transform-box:view-box;transform-origin:150px 320px;animation:dance .6s ease-in-out infinite alternate}
+@keyframes dance{from{transform:rotate(-10deg) translateY(0)}to{transform:rotate(10deg) translateY(-18px)}}
+.shoot{position:absolute;width:160px;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(25deg);animation:shoot 1.3s ease-in both}
+.shoot::after{content:"⭐";position:absolute;right:-14px;top:-14px;font-size:26px}
+@keyframes shoot{from{transform:translate(-200px,-120px) rotate(25deg);opacity:0}15%{opacity:1}to{transform:translate(420px,200px) rotate(25deg);opacity:0}}
+.boxwig{transform-box:fill-box;transform-origin:50% 100%;animation:wiggle .25s 4}
+.lidfly{transform-box:fill-box;transform-origin:center;animation:lidfly .9s ease-out forwards}
+@keyframes lidfly{to{transform:translate(90px,-260px) rotate(200deg);opacity:0}}
+.rise{animation:rise 1.2s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes rise{from{transform:translateY(120px) scale(.2);opacity:0}}
+.peng{position:absolute;bottom:70px;left:-120px;font-size:90px;animation:peng 6s ease-in-out infinite}
+@keyframes peng{0%{left:-120px;transform:none}15%{left:10%;transform:translateY(-20px)}20%{left:15%;transform:none}25%{transform:translateY(-20px)}30%{left:18%;transform:rotate(-80deg) translateX(-20px)}60%{left:calc(100% - 60px);transform:rotate(-80deg) translateX(-20px)}70%{left:calc(100% - 140px);transform:rotate(-360deg)}80%{left:calc(100% - 140px);transform:translateY(-40px) rotate(-360deg)}88%{left:calc(100% - 140px);transform:rotate(-360deg)}100%{left:calc(100% + 40px);transform:rotate(-360deg)}}
+.flame{transform-box:fill-box;transform-origin:50% 100%;opacity:0}
+.flame.lit{opacity:1;animation:flicker .15s ease-in-out infinite alternate}
+@keyframes flicker{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.9,1.12) rotate(3deg)}}
+.steam{position:absolute;width:18px;height:70px;border-radius:50%;background:rgba(255,255,255,.75);filter:blur(6px);animation:steam 2.4s ease-in infinite;opacity:0}
+@keyframes steam{0%{transform:translateY(0) scaleX(1);opacity:0}30%{opacity:.9}100%{transform:translateY(-140px) translateX(14px) scaleX(2);opacity:0}}
+.letter{position:absolute;font-size:70px;left:10%;bottom:12%;animation:letter 3.5s ease-in-out forwards}
+@keyframes letter{0%{transform:none}30%{transform:translate(20vw,-60px) rotate(15deg)}60%{transform:translate(10vw,-200px) rotate(-10deg) scale(.8)}100%{transform:translate(60vw,-420px) rotate(20deg) scale(.2);opacity:0}}
+
+/* Jour 24 */
+.fly{animation:fly 8s ease-in-out infinite}
+@keyframes fly{0%{transform:translate(-280px,420px) rotate(-6deg)}50%{transform:translate(110px,230px) rotate(-12deg)}100%{transform:translate(470px,10px) rotate(-16deg)}}
+.bob{animation:bob .8s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px)}}
+.leg{transform-box:fill-box;transform-origin:50% 0;animation:gallop .45s ease-in-out infinite alternate}
+.l2{animation-delay:-.22s}
+@keyframes gallop{from{transform:rotate(35deg)}to{transform:rotate(-35deg)}}
+.rnose{animation:nose 1s infinite}
+.win{animation:winflick 3s infinite}
+@keyframes winflick{50%{opacity:.6}}
+/* Jour 25 */
+.grow{transform-box:view-box;transform-origin:200px 400px;animation:grow 1.3s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes grow{from{transform:scale(0)}}
+.topstar{transform-box:fill-box;transform-origin:center;animation:starpop .7s 1.3s cubic-bezier(.3,1.8,.5,1) both,starglow 1.6s 2s ease-in-out infinite}
+@keyframes starpop{from{transform:scale(0) rotate(-180deg)}}
+@keyframes starglow{50%{filter:drop-shadow(0 0 12px #ffd54a);transform:scale(1.12)}}
+.light{opacity:0;animation:lighton .1s forwards,blink .8s ease-in-out infinite alternate}
+@keyframes lighton{to{opacity:1}}
+.gift{transform-box:fill-box;transform-origin:50% 100%;animation:popin .6s cubic-bezier(.3,1.6,.5,1) both}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<header>
+  <h1>Calendrier de l'Avent</h1>
+  <p class="sub">Chaque jour, ouvre une case&nbsp;!</p>
+  <div id="testBadge" class="test hidden"></div>
+</header>
+<main class="grid" id="grid"></main>
+<div class="overlay" id="overlay">
+  <div class="card" id="card">
+    <div class="card-head" id="cardHead">Jour 1</div>
+    <button class="x" id="x" aria-label="Fermer">✕</button>
+    <div class="stage" id="stage"></div>
+    <div class="card-foot" id="foot"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- Contenu des 25 jours ---------- */
+const DAYS = {
+  1:{type:'anim',key:'neige',icon:'❄️'},
+  2:{type:'blague',icon:'⛄',q:"Que fait un bonhomme de neige quand il a trop chaud ?",a:"Il fond en larmes ! 😭💧"},
+  3:{type:'anim',key:'bonhomme',icon:'⛄'},
+  4:{type:'fait',icon:'🦌',t:"Chez les rennes, les mamans aussi ont des bois sur la tête ! C'est le seul animal de la famille des cerfs où les femelles en ont."},
+  5:{type:'anim',key:'guirlande',icon:'💡'},
+  6:{type:'fait',icon:'🎅',t:"Aujourd'hui, c'est la Saint-Nicolas ! Dans l'est de la France et en Belgique, il apporte des friandises et des pains d'épices aux enfants sages."},
+  7:{type:'anim',key:'renne',icon:'🔴'},
+  8:{type:'blague',icon:'🐱',q:"Comment appelle-t-on un chat tombé dans un pot de peinture le jour de Noël ?",a:"Un chat-peint de Noël ! 🎄"},
+  9:{type:'anim',key:'paindepice',icon:'🍪'},
+  10:{type:'fait',icon:'☃️',t:"Le plus grand bonhomme de neige du monde mesurait 37 mètres de haut : aussi haut qu'un immeuble de 12 étages ! Il a été construit aux États-Unis en 2008."},
+  11:{type:'anim',key:'etoile',icon:'⭐'},
+  12:{type:'blague',icon:'🎅',q:"Pourquoi le Père Noël a-t-il une grande barbe ?",a:"Pour ne pas avoir froid au menton quand il vole en traîneau ! 🥶"},
+  13:{type:'anim',key:'cadeau',icon:'🎁'},
+  14:{type:'fait',icon:'🍰',t:"Autrefois, on faisait brûler une vraie grosse bûche dans la cheminée la nuit de Noël. Le gâteau « bûche de Noël » imite ce morceau de bois !"},
+  15:{type:'anim',key:'pingouin',icon:'🐧'},
+  16:{type:'blague',icon:'🎄',q:"Que dit le sapin quand on allume ses guirlandes ?",a:"« Oh là là, je suis tout illuminé ! » 💡"},
+  17:{type:'anim',key:'couronne',icon:'🕯️'},
+  18:{type:'fait',icon:'❄️',t:"Regarde bien un flocon de neige : il a presque toujours 6 branches ! Et il n'y a jamais deux flocons exactement pareils."},
+  19:{type:'anim',key:'bonbons',icon:'🍭'},
+  20:{type:'blague',icon:'🥕',q:"Que dit un bonhomme de neige à un autre bonhomme de neige ?",a:"« Tu ne trouves pas que ça sent la carotte ? » 🥕"},
+  21:{type:'anim',key:'chocolat',icon:'☕'},
+  22:{type:'fait',icon:'🎄',t:"Une des plus vieilles traces de sapin de Noël vient d'Alsace : on en parle déjà dans un livre de la ville de Sélestat en 1521, il y a plus de 500 ans !"},
+  23:{type:'anim',key:'lettre',icon:'✉️'},
+  24:{type:'anim',key:'perenoel',icon:'🛷'},
+  25:{type:'anim',key:'sapin',icon:'🎄'}
+};
+/* Voix du Père Noël (jour 24) : déposez votre enregistrement dans le dossier « sons ».
+   vitesse : 1 = voix telle quelle ; 0.85 = un peu plus grave ; 0.75 = beaucoup plus grave. */
+const VOIX_PERE_NOEL={fichier:'sons/hohoho.mp3',vitesse:1};
+const ORDER=[7,14,3,22,10,18,1,12,25,5,16,9,20,6,23,2,11,24,15,8,13,19,4,21,17];
+
+/* ---------- Sons (générés, pas de fichiers) ---------- */
+const N={C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,B5:987.77,C6:1046.5,G4:392,A4:440,B4:493.88};
+const Snd=(()=>{let ctx;
+  function c(){try{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A()}if(ctx.state==='suspended')ctx.resume();return ctx}catch(e){return null}}
+  function tone(f,t0,d,type='sine',g=.2,f2){const a=c();if(!a)return;const o=a.createOscillator(),v=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+  function noise(t0,d,g=.2,from=800,to=4000){const a=c();if(!a)return;const len=Math.floor(a.sampleRate*d),b=a.createBuffer(1,len,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type='bandpass';fl.Q.value=1.2;const t=a.currentTime+t0;fl.frequency.setValueAtTime(from,t);fl.frequency.exponentialRampToValueAtTime(to,t+d);const v=a.createGain();v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+d*.3);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(v).connect(a.destination);s.start(t);s.stop(t+d)}
+  const JB=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2]];
+  return{
+    unlock(){c()},tone,noise,
+    door(){tone(260,0,.4,'sawtooth',.04,150);noise(0,.45,.07,300,900)},
+    pop(){tone(500,0,.18,'sine',.3,1500);noise(0,.5,.12,500,6000)},
+    sparkle(t=0){[0,1,2,3,4,5,6].forEach(i=>tone([N.C6,N.C6*1.26,N.C6*1.5,N.C6*2][i%4]*(i>3?1.5:1),t+i*.07,.45,'triangle',.07))},
+    bells(dur=1.5,t0=0){for(let t=0;t<dur;t+=.12){tone(2600+Math.random()*900,t0+t,.18,'sine',.05);tone(3900+Math.random()*600,t0+t+.03,.1,'sine',.03)}},
+    laugh(){[0,.16,.32,.48].forEach((t,i)=>tone(520-i*30,t,.12,'square',.05,380-i*30))},
+    bonk(){tone(170,0,.22,'square',.07,90)},
+    whoosh(t=0,d=.8){noise(t,d,.18,300,3000)},
+    melody(notes,tempo=.27,t0=0,type='triangle'){let t=t0;notes.forEach(([n,l])=>{if(n)tone(N[n],t,l*tempo*.9,type,.11);t+=l*tempo})},
+    jingle(t0=0){this.melody(JB,.25,t0);this.bells(JB.reduce((s,x)=>s+x[1],0)*.25,t0)},
+    /* Joue un vrai fichier son (ex. sons/pere-noel.mp3). rate < 1 = voix plus grave.
+       Si le fichier n'existe pas, utilise la voix de synthèse du téléphone. */
+    async file(url,fallback,rate=1){const a=c();try{if(!a)throw 0;const r=await fetch(url);if(!r.ok)throw 0;const buf=await a.decodeAudioData(await r.arrayBuffer());if(ctx!==a)return;const s=a.createBufferSource(),v=a.createGain();s.buffer=buf;s.playbackRate.value=rate;v.gain.value=1.2;s.connect(v).connect(a.destination);s.start();return buf.duration/rate}catch(e){if(fallback)fallback();return 0}},
+    say(txt,pitch=.5){try{const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.pitch=pitch;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},
+    hush(){try{speechSynthesis.cancel()}catch(e){}; if(ctx){try{ctx.close()}catch(e){} ctx=null}}
+  }})();
+
+/* ---------- Outils ---------- */
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.random()*(b-a);
+let timers=[],session=0; // session change à chaque fermeture de surprise
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function stars(st,n,maxY=100){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='star';const z=R(1,3.2);Object.assign(s.style,{left:R(0,100)+'%',top:R(0,maxY)+'%',width:z+'px',height:z+'px',animationDelay:R(0,2)+'s'});st.appendChild(s)}}
+function rain(st,chars,n,{size=[24,44],dur=[2.5,5],spread=4}={}){const h=st.clientHeight+120;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='fall';s.textContent=chars[i%chars.length];Object.assign(s.style,{left:R(-5,95)+'%',fontSize:R(size[0],size[1])+'px',animationDuration:R(dur[0],dur[1])+'s',animationDelay:R(0,spread)+'s'});s.style.setProperty('--dist',h+'px');s.style.setProperty('--rot',R(-360,360)+'deg');st.appendChild(s)}}
+function svgStars(n,w,h){let o='';for(let i=0;i<n;i++)o+=`<circle class="star-s" cx="${R(0,w).toFixed(1)}" cy="${R(0,h).toFixed(1)}" r="${R(.6,1.8).toFixed(1)}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="${R(1.5,3.5).toFixed(1)}s" repeatCount="indefinite"/></circle>`;return o}
+
+/* ---------- Animations ---------- */
+const ANIMS={
+  neige:{cap:"Il neige sur le calendrier ! Que l'aventure commence ! ❄️",run(st){st.className='stage night';stars(st,30,60);rain(st,['❄️','❅','❆'],40,{size:[18,46],dur:[3,6],spread:6});st.insertAdjacentHTML('beforeend','<div class="ground"></div><div class="msg fadein" style="top:30%;animation-delay:.8s">1<sup>er</sup> décembre !</div>');Snd.sparkle(.2);Snd.bells(1.2,.3)}},
+  bonhomme:{cap:"Un bonhomme de neige tout neuf ! ⛄",run(st){st.className='stage night';stars(st,25,50);rain(st,['❄️'],14,{size:[12,22],dur:[4,7],spread:6});
+    st.insertAdjacentHTML('beforeend',`<div class="ground"></div><div class="sm" id="sm">
+      <div class="ball" style="width:130px;height:130px;left:5px;bottom:0;animation-delay:.2s"></div>
+      <div class="ball" style="width:96px;height:96px;left:22px;bottom:105px;animation-delay:.9s"></div>
+      <div class="ball" style="width:70px;height:70px;left:35px;bottom:188px;animation-delay:1.6s"></div>
+      <div class="later" style="left:52px;bottom:228px;width:9px;height:9px;border-radius:50%;background:#222;animation-delay:2.3s"></div>
+      <div class="later" style="left:78px;bottom:228px;width:9px;height:9px;border-radius:50%;background:#222;animation-delay:2.3s"></div>
+      <div class="later" style="left:68px;bottom:212px;border-left:28px solid #f07f1a;border-top:5px solid transparent;border-bottom:5px solid transparent;animation-delay:2.5s"></div>
+      <div class="later" style="left:30px;bottom:182px;width:80px;height:14px;border-radius:7px;background:#d62828;animation-delay:2.7s"></div>
+      <div class="later" style="left:66px;bottom:160px;width:8px;height:8px;border-radius:50%;background:#222;animation-delay:2.8s"></div>
+      <div class="later" style="left:66px;bottom:140px;width:8px;height:8px;border-radius:50%;background:#222;animation-delay:2.9s"></div>
+      <div class="later" style="left:-34px;bottom:150px;width:62px;height:5px;background:#6b3f1d;transform:rotate(20deg);animation-delay:3.1s"></div>
+      <div class="later" style="left:112px;bottom:150px;width:62px;height:5px;background:#6b3f1d;transform:rotate(-20deg);animation-delay:3.1s"></div>
+      <div style="left:40px;bottom:238px;font-size:56px;animation:drop .6s 3.4s cubic-bezier(.4,1.6,.6,1) both">🎩</div></div>`);
+    [.2,.9,1.6].forEach(t=>Snd.tone(300,t+.6,.25,'sine',.25,120));[2.3,2.5,2.7,2.9,3.1].forEach((t,i)=>Snd.tone(800+i*150,t,.12,'triangle',.08));Snd.sparkle(3.9);later(()=>{const s=$('#sm');if(s)s.classList.add('wiggle')},4100)}},
+  guirlande:{cap:"Les guirlandes s'allument ! ✨",run(st){st.className='stage night';const cols=['#ff4d4d','#ffd54a','#4dd2ff','#6bff7a','#ff7ae0'];let o='<svg class="full" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid meet">';let k=0;
+    [60,155,250,345].forEach(y=>{o+=`<path d="M5 ${y} Q150 ${y+100} 295 ${y}" stroke="#2c5a2c" stroke-width="3" fill="none"/>`;for(let i=1;i<=9;i++){const t=i/10,x=(1-t)*(1-t)*5+2*(1-t)*t*150+t*t*295,yy=y+100*t*(1-t),c=cols[k%5];o+=`<g class="bulb" data-i="${k}" style="color:${c};animation-delay:${(k%2)*.35}s"><rect x="${x-3}" y="${yy}" width="6" height="6" fill="#555"/><ellipse cx="${x}" cy="${yy+15}" rx="7" ry="10" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"/></g>`;k++}});
+    st.innerHTML=o+'</svg>';const bulbs=[...st.querySelectorAll('.bulb')];const sc=['C5','D5','E5','F5','G5','A5','B5','C6'];bulbs.forEach((b,i)=>later(()=>{b.classList.add('on');Snd.tone(N[sc[i%8]]*(i>=24?2:1),0,.15,'triangle',.07)},300+i*110));later(()=>{st.querySelector('svg').classList.add('party');Snd.sparkle()},300+bulbs.length*110+200)}},
+  renne:{cap:"Le renne au nez qui brille guide le traîneau dans la nuit ! 🦌",run(st){st.className='stage night';stars(st,30);st.insertAdjacentHTML('beforeend',`<svg class="full popin" viewBox="0 0 300 380"><g class="headbob">
+      <path d="M115 120 L90 40 M90 40 L60 30 M90 40 L80 5 M100 80 L70 70 M185 120 L210 40 M210 40 L240 30 M210 40 L220 5 M200 80 L230 70" stroke="#d9b077" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <ellipse cx="85" cy="150" rx="28" ry="14" fill="#7d4b22" transform="rotate(-25 85 150)"/><ellipse cx="215" cy="150" rx="28" ry="14" fill="#7d4b22" transform="rotate(25 215 150)"/>
+      <ellipse cx="150" cy="190" rx="70" ry="85" fill="#9a6334"/><ellipse cx="150" cy="255" rx="52" ry="40" fill="#c69060"/>
+      <g class="eye"><ellipse cx="122" cy="170" rx="14" ry="17" fill="#fff"/><circle cx="125" cy="173" r="8" fill="#222"/><circle cx="128" cy="169" r="3" fill="#fff"/></g>
+      <g class="eye"><ellipse cx="178" cy="170" rx="14" ry="17" fill="#fff"/><circle cx="175" cy="173" r="8" fill="#222"/><circle cx="178" cy="169" r="3" fill="#fff"/></g>
+      <ellipse cx="108" cy="215" rx="10" ry="6" fill="#ff9aa2" opacity=".7"/><ellipse cx="192" cy="215" rx="10" ry="6" fill="#ff9aa2" opacity=".7"/>
+      <circle class="nose" cx="150" cy="230" r="22" fill="#ff2a2a"/><circle cx="143" cy="223" r="6" fill="#ff9a9a"/>
+      <path d="M125 268 Q150 290 175 268" stroke="#5a3415" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>`);Snd.bells(2.5,.2);Snd.melody([['G5',.5],['E5',.5],['G5',1],['A5',.5],['G5',.5],['E5',1]],.3,.4)}},
+  paindepice:{cap:"Le petit bonhomme en pain d'épice danse ! 🍪",run(st){st.className='stage paper';st.innerHTML=`<svg class="full popin" viewBox="0 0 300 380"><g class="dance">
+      <g stroke="#b8732f" stroke-linecap="round"><line x1="150" y1="170" x2="80" y2="140" stroke-width="40"/><line x1="150" y1="170" x2="220" y2="140" stroke-width="40"/><line x1="150" y1="220" x2="105" y2="305" stroke-width="44"/><line x1="150" y1="220" x2="195" y2="305" stroke-width="44"/></g>
+      <ellipse cx="150" cy="190" rx="50" ry="62" fill="#b8732f"/><circle cx="150" cy="95" r="44" fill="#b8732f"/>
+      <g stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"><path d="M70 128 q6 8 0 16 M76 126 q6 8 0 16"/><path d="M224 126 q-6 8 0 16 M230 128 q-6 8 0 16"/><path d="M88 300 q8 -8 16 0 q8 8 16 0"/><path d="M180 300 q8 -8 16 0 q8 8 16 0"/><path d="M132 110 Q150 126 168 110"/></g>
+      <circle cx="135" cy="88" r="6" fill="#fff"/><circle cx="165" cy="88" r="6" fill="#fff"/>
+      <circle cx="150" cy="165" r="8" fill="#d62828"/><circle cx="150" cy="192" r="8" fill="#2e8b57"/><circle cx="150" cy="219" r="8" fill="#d62828"/>
+      <path d="M125 58 Q150 30 175 58" stroke="#d62828" stroke-width="6" fill="none"/></g></svg>`;const tune=[['C5',.5],['E5',.5],['G5',.5],['E5',.5],['F5',.5],['D5',.5],['B4',1],['C5',.5],['E5',.5],['G5',.5],['C6',.5],['G5',.5],['E5',.5],['C5',1]];Snd.melody(tune,.22,.2,'square');Snd.melody(tune,.22,3.4,'square')}},
+  etoile:{cap:"Une étoile filante… Fais vite un vœu ! ⭐",run(st){st.className='stage night';stars(st,60);st.insertAdjacentHTML('beforeend','<div class="ground" style="background:#18204a"></div>');const shoot=(top,t)=>later(()=>{const s=document.createElement('div');s.className='shoot';s.style.top=top+'%';s.style.left='0';st.appendChild(s);Snd.whoosh(0,1);Snd.sparkle(.6)},t);shoot(15,300);shoot(35,2200);later(()=>st.insertAdjacentHTML('beforeend','<div class="msg popin" style="top:55%">Fais un vœu ! ✨</div>'),3600)}},
+  cadeau:{cap:"Un cadeau surprise… c'est un nounours ! 🧸",run(st){st.className='stage paper';st.innerHTML=`<svg class="full" viewBox="0 0 300 380"><g id="box" class="boxwig"><rect x="80" y="210" width="140" height="120" rx="6" fill="#d62828"/><rect x="141" y="210" width="18" height="120" fill="#f2c14e"/></g><g id="lid"><rect x="70" y="185" width="160" height="32" rx="6" fill="#b51f1f"/><rect x="141" y="185" width="18" height="32" fill="#f2c14e"/><ellipse cx="135" cy="178" rx="18" ry="11" fill="#f2c14e"/><ellipse cx="165" cy="178" rx="18" ry="11" fill="#f2c14e"/></g></svg>`;
+    for(let i=0;i<8;i++)Snd.noise(i*.12,.06,.12,200,400);later(()=>{$('#lid').classList.add('lidfly');Snd.pop();Snd.sparkle(.2);const cols=['#ff4d4d','#ffd54a','#4dd2ff','#6bff7a','#ff7ae0'];for(let i=0;i<50;i++){const c=document.createElement('span');const a=R(-Math.PI*.9,-Math.PI*.1),v=R(120,300);Object.assign(c.style,{position:'absolute',left:'50%',top:'52%',width:'8px',height:'12px',background:cols[i%5],borderRadius:'2px'});st.appendChild(c);c.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v}px) rotate(${R(200,700)}deg)`,offset:.5},{transform:`translate(${Math.cos(a)*v*1.3}px,${Math.sin(a)*v+260}px) rotate(${R(700,1200)}deg)`,opacity:0}],{duration:R(1600,2600),easing:'ease-out',fill:'forwards'})}st.insertAdjacentHTML('beforeend','<div class="rise" style="position:absolute;left:0;right:0;top:22%;text-align:center;font-size:110px">🧸</div>')},1100)}},
+  pingouin:{cap:"Le pingouin fait des glissades sur la banquise ! 🐧",run(st){st.className='stage';st.style.background='linear-gradient(#9fd3ff,#e6f6ff)';st.innerHTML='<div style="position:absolute;bottom:0;left:0;right:0;height:80px;background:linear-gradient(#cfeeff,#fff);border-top:3px solid #a8dcf5"></div><div style="position:absolute;bottom:70px;left:8%;font-size:50px">🎄</div><div style="position:absolute;bottom:70px;right:10%;font-size:40px">🎄</div><div class="peng">🐧</div>';rain(st,['❄️'],12,{size:[12,20],dur:[4,7],spread:5});
+    const cyc=()=>{Snd.tone(700,.9,.1,'sine',.12,900);Snd.tone(700,1.5,.1,'sine',.12,900);Snd.whoosh(1.8,1.8);Snd.sparkle(4.2)};cyc();timers.push(setInterval(cyc,6000))}},
+  couronne:{cap:"La couronne de l'Avent : on allume une bougie chaque dimanche avant Noël ! 🕯️",run(st){st.className='stage night';let candles='';[[95,'#d62828'],[135,'#8e3fb0'],[165,'#8e3fb0'],[205,'#d62828']].forEach(([x,c],i)=>{const h=i%3?70:80;candles+=`<rect x="${x-11}" y="${250-h}" width="22" height="${h}" rx="3" fill="${c}"/><line x1="${x}" y1="${250-h}" x2="${x}" y2="${242-h}" stroke="#222" stroke-width="2"/><g class="flame" id="f${i}"><ellipse cx="${x}" cy="${230-h}" rx="8" ry="16" fill="#ffb300"/><ellipse cx="${x}" cy="${234-h}" rx="4" ry="9" fill="#fff6a0"/></g>`});
+    st.innerHTML=`<svg class="full popin" viewBox="0 0 300 380"><ellipse cx="150" cy="260" rx="120" ry="40" fill="none" stroke="#1f6a36" stroke-width="34"/><ellipse cx="150" cy="260" rx="120" ry="40" fill="none" stroke="#2f8c4a" stroke-width="14" stroke-dasharray="10 8"/>${candles}${[[50,270],[90,292],[150,300],[215,292],[255,268]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#e3242b"/>`).join('')}</svg>`;
+    [0,1,2,3].forEach(i=>later(()=>{const f=$('#f'+i);if(f){f.classList.add('lit');f.querySelector('ellipse').style.filter='drop-shadow(0 0 10px #ffb300)'}Snd.noise(0,.35,.15,400,1500);Snd.tone(N[['C5','E5','G5','C6'][i]],.15,.6,'triangle',.1)},700+i*900))}},
+  bonbons:{cap:"Pluie de friandises ! 🍭",run(st){st.className='stage';st.style.background='linear-gradient(#ffd6ec,#fff3d6)';rain(st,['🍬','🍭','🍫','🍪','🧁','🍩'],46,{size:[30,56],dur:[2.5,4.5],spread:4});st.insertAdjacentHTML('beforeend','<div class="msg popin" style="top:38%;color:#c62f3a;text-shadow:0 2px 0 #fff;animation-delay:.5s">Miam miam !</div>');for(let i=0;i<20;i++)Snd.tone(R(600,1400),R(0,4),.08,'sine',.1,R(1500,2500))}},
+  chocolat:{cap:"Un bon chocolat chaud pour se réchauffer ! ☕",run(st){st.className='stage';st.style.background='linear-gradient(#5a2e1b,#a0603a)';st.innerHTML='<div style="position:absolute;left:0;right:0;bottom:16%;text-align:center;font-size:130px" class="popin">☕</div>'+[0,1,2].map(i=>`<div class="steam" style="left:calc(50% - 40px + ${i*24}px);bottom:42%;animation-delay:${i*.8}s"></div>`).join('')+'<div class="msg fadein" style="top:12%;animation-delay:1.2s">Mmmh&nbsp;!</div>';Snd.melody([['E5',1],['G5',1],['C6',2],['B5',1],['G5',1],['A5',2]],.35,.3,'sine')}},
+  lettre:{cap:"Chaque année, plus d'un million de lettres arrivent au secrétariat du Père Noël en France… et toutes reçoivent une réponse ! ✉️",run(st){st.className='stage night';stars(st,40);st.insertAdjacentHTML('beforeend','<div style="position:absolute;top:8%;right:8%;font-size:50px">🏔️</div><div class="letter">✉️</div>');Snd.whoosh(.2,2.5);Snd.sparkle(3);later(()=>st.insertAdjacentHTML('beforeend','<div class="msg popin" style="top:45%">Direction le pôle Nord !</div>'),3200)}},
+  perenoel:{cap:"Oh, oh, oh ! Le Père Noël part faire sa tournée… Vite, au lit ! 🌙",run(st){st.className='stage';const rd=(x,red)=>`<g transform="translate(${x},0)">
+      <rect class="leg l1" x="-20" y="44" width="5" height="22" rx="2" fill="#6b3f1d"/><rect class="leg l2" x="-12" y="44" width="5" height="22" rx="2" fill="#7a4a24"/><rect class="leg l1" x="12" y="44" width="5" height="22" rx="2" fill="#6b3f1d"/><rect class="leg l2" x="18" y="44" width="5" height="22" rx="2" fill="#7a4a24"/>
+      <ellipse cx="0" cy="40" rx="27" ry="13" fill="#8b5a2b"/><circle cx="-26" cy="35" r="4" fill="#f4e9d8"/><polygon points="12,34 26,8 38,12 26,42" fill="#8b5a2b"/>
+      <path d="M30 2 L26 -12 M26 -12 L19 -16 M26 -12 L28 -21 M38 2 L41 -12 M41 -12 L36 -19 M41 -12 L48 -16" stroke="#e0c08a" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <ellipse cx="34" cy="9" rx="11" ry="8" fill="#8b5a2b"/><ellipse cx="44" cy="12" rx="7" ry="5.5" fill="#a87443"/><ellipse cx="27" cy="3" rx="5" ry="2.5" fill="#6b3f1d" transform="rotate(-30 27 3)"/><circle cx="35" cy="6" r="1.8" fill="#111"/>
+      ${red?'<circle class="rnose" cx="50" cy="11" r="4.5" fill="#ff2a2a"/>':'<circle cx="50" cy="11" r="3.2" fill="#2b1a10"/>'}
+      <path d="M14 30 Q20 37 28 34" stroke="#c0392b" stroke-width="4" fill="none"/><circle cx="22" cy="36" r="2.5" fill="#f2c14e"/></g>`;
+    const trail=Array.from({length:10},(_,i)=>`<circle cx="${-10-i*16}" cy="${78+i*5+Math.sin(i)*6}" r="${4-i*.3}" fill="#ffe27a"><animate attributeName="opacity" values="1;.1;1" dur="${(.5+i*.07).toFixed(2)}s" repeatCount="indefinite"/></circle>`).join('');
+    let wins='';[[38,385],[110,382],[130,382],[198,388],[270,372],[295,372],[280,388],[370,388]].forEach(([x,y],i)=>wins+=`<rect class="win" style="animation-delay:${i*.4}s" x="${x}" y="${y}" width="9" height="9" fill="#ffd56b"/>`);
+    st.innerHTML=`<svg class="full" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a24"/><stop offset="1" stop-color="#2a3170"/></linearGradient><radialGradient id="moonglow"><stop offset=".5" stop-color="#fff6d5" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d5" stop-opacity="0"/></radialGradient></defs>
+      <rect width="400" height="500" fill="url(#sky)"/>${svgStars(70,400,360)}
+      <circle cx="320" cy="85" r="60" fill="url(#moonglow)"/><circle cx="320" cy="85" r="30" fill="#fff6d5"/><circle cx="310" cy="78" r="5" fill="#efe3b8"/><circle cx="328" cy="95" r="3.5" fill="#efe3b8"/>
+      <g class="fly"><g class="bob"><g transform="scale(.55)">${trail}
+        <path d="M118 52 L335 40" stroke="#f2c14e" stroke-width="2.5"/><path d="M104 32 Q220 20 355 18" stroke="#7a4a24" stroke-width="1.6" fill="none"/>
+        ${rd(170,false)}${rd(255,false)}${rd(340,true)}
+        <rect x="22" y="20" width="24" height="38" fill="#2e8b57"/><rect x="32" y="20" width="4" height="38" fill="#f2c14e"/>
+        <rect x="44" y="28" width="22" height="30" fill="#2f6fd6"/><rect x="53" y="28" width="4" height="30" fill="#fff"/>
+        <rect x="30" y="2" width="20" height="20" fill="#f2c14e"/><rect x="38" y="2" width="4" height="20" fill="#d62828"/>
+        <circle cx="82" cy="42" r="17" fill="#d62828"/><rect x="66" y="46" width="32" height="5" fill="#222"/><rect x="79" y="45" width="7" height="7" fill="#f2c14e"/>
+        <circle cx="86" cy="18" r="10" fill="#f6c9a8"/><path d="M76 20 Q78 38 88 36 Q98 34 96 20 Q90 26 86 24 Q80 26 76 20Z" fill="#fff"/><circle cx="90" cy="15" r="1.5" fill="#222"/><circle cx="95" cy="20" r="2.2" fill="#f0a08a"/>
+        <path d="M76 13 L97 10 Q92 -7 70 0 Z" fill="#d62828"/><line x1="75" y1="13" x2="98" y2="10" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="69" cy="1" r="4.5" fill="#fff"/>
+        <line x1="88" y1="38" x2="104" y2="32" stroke="#d62828" stroke-width="6" stroke-linecap="round"/><circle cx="105" cy="32" r="3.5" fill="#2e8b57"/>
+        <path d="M2 20 Q-6 70 40 72 L100 72 Q122 72 124 46 L110 46 Q106 58 92 58 L36 58 Q18 58 18 30 Q18 18 2 20 Z" fill="#c0392b" stroke="#f2c14e" stroke-width="2.5"/>
+        <path d="M30 72 L30 86 M96 72 L96 86" stroke="#f2c14e" stroke-width="4"/><path d="M-4 86 L112 86 Q134 86 130 64" stroke="#f2c14e" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </g></g></g>
+      <path d="M0 430 L0 400 L25 400 L25 378 L48 356 L71 378 L71 400 L100 400 L100 370 L125 345 L150 370 L150 405 L185 405 L185 384 L208 364 L231 384 L231 400 L258 400 L258 362 L288 335 L318 362 L318 400 L355 400 L355 382 L377 362 L400 382 L400 430 Z" fill="#0a0f26"/>${wins}
+      <path d="M0 425 Q100 410 200 425 T400 422 L400 500 L0 500 Z" fill="#e8f0ff"/></svg>`;
+    rain(st,['❄️'],14,{size:[10,18],dur:[5,8],spread:6});
+    later(()=>st.insertAdjacentHTML('beforeend','<div class="msg popin" style="top:8%">Joyeux Noël&nbsp;!</div>'),3800);
+    Snd.bells(1.3,.2);Snd.sparkle(1);
+    // La voix d'abord, puis « Vive le vent » une fois qu'elle est terminée.
+    const id=session;later(async()=>{const d=await Snd.file(VOIX_PERE_NOEL.fichier,()=>Snd.say("Oh, oh, oh ! Joyeux Noël les enfants !",.2),VOIX_PERE_NOEL.vitesse);if(id!==session)return;later(()=>Snd.jingle(0),(d||2.5)*1000+300)},1400)}},
+  sapin:{cap:"Joyeux Noël ! Les cadeaux sont arrivés au pied du sapin ! 🎁",run(st){st.className='stage';
+    const lights=[[185,120],[215,140],[170,165],[230,168],[200,152],[160,210],[240,212],[185,236],[220,248],[140,255],[260,250],[150,300],[250,304],[200,290],[122,345],[280,345],[175,335],[225,330]];const lc=['#ff4d4d','#ffd54a','#4dd2ff','#6bff7a','#ff7ae0'];
+    const gifts=[[70,392,36,26,'#f2c14e','#d62828'],[110,370,50,40,'#d62828','#f2c14e'],[165,385,40,30,'#2f6fd6','#fff'],[215,365,55,45,'#2e8b57','#d62828'],[275,385,38,30,'#8e3fb0','#f2c14e']];
+    st.innerHTML=`<svg class="full" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a45"/><stop offset="1" stop-color="#3b3a7a"/></linearGradient></defs>
+      <rect width="400" height="500" fill="url(#sky2)"/>${svgStars(40,400,300)}<ellipse cx="200" cy="460" rx="260" ry="90" fill="#eef4ff"/>
+      <g class="grow"><rect x="184" y="358" width="32" height="42" fill="#6b3f1d"/>
+        <polygon points="200,205 88,368 312,368" fill="#1f7a3a" stroke="#145a2a" stroke-width="3"/><polygon points="200,130 113,268 287,268" fill="#23873f" stroke="#145a2a" stroke-width="3"/><polygon points="200,72 138,182 262,182" fill="#28944a" stroke="#145a2a" stroke-width="3"/>
+        <g stroke="#f2c14e" stroke-width="3" fill="none"><path d="M165 150 Q200 172 235 150"/><path d="M140 225 Q200 257 262 222"/><path d="M116 312 Q200 347 287 306"/></g>
+        ${[[200,190,'#d62828'],[150,238,'#2f6fd6'],[255,282,'#f2c14e'],[172,312,'#d62828'],[132,330,'#f2c14e'],[268,332,'#2f6fd6']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="8" fill="${c}"/><circle cx="${x-3}" cy="${y-3}" r="2.5" fill="#fff" opacity=".7"/>`).join('')}
+        ${lights.map(([x,y],i)=>`<circle class="light" cx="${x}" cy="${y}" r="4" fill="${lc[i%5]}" style="filter:drop-shadow(0 0 4px ${lc[i%5]});animation-delay:${(1.5+i*.06).toFixed(2)}s,${(1.6+(i%3)*.3).toFixed(2)}s"/>`).join('')}</g>
+      <polygon class="topstar" points="200,36 207,55 228,56 212,69 218,89 200,77 182,89 188,69 172,56 193,55" fill="#ffd54a" stroke="#e0a800" stroke-width="2"/>
+      ${gifts.map(([x,y,w,h,c,r],i)=>`<g class="gift" style="animation-delay:${(2.3+i*.35).toFixed(2)}s"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}"/><rect x="${x+w/2-3}" y="${y}" width="6" height="${h}" fill="${r}"/><rect x="${x}" y="${y+h/2-3}" width="${w}" height="6" fill="${r}"/><ellipse cx="${x+w/2-7}" cy="${y-4}" rx="8" ry="5" fill="${r}"/><ellipse cx="${x+w/2+7}" cy="${y-4}" rx="8" ry="5" fill="${r}"/></g>`).join('')}</svg>`;
+    rain(st,['❄️'],16,{size:[10,20],dur:[5,8],spread:6});later(()=>st.insertAdjacentHTML('beforeend','<div class="msg popin" style="top:4%">Joyeux Noël&nbsp;!</div>'),4300);
+    Snd.whoosh(0,1.2);Snd.sparkle(1.3);gifts.forEach((g,i)=>Snd.tone(400+i*120,2.4+i*.35,.15,'sine',.25,900+i*150));Snd.jingle(4.4)}}
+};
+
+/* ---------- Dates ---------- */
+const params=new URLSearchParams(location.search);
+const fake=parseInt(params.get('jour'),10);
+const TEST=fake>=1&&fake<=31;
+function now(){if(TEST)return{m:11,d:fake};const n=new Date();return{m:n.getMonth(),d:n.getDate()}}
+function openable(day){const t=now();return t.m===11?day<=t.d:t.m===0}
+const KEY='avent-ouvertes-'+new Date().getFullYear()+(TEST?'-test':'');
+let opened=new Set();
+try{opened=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...opened]))}catch(e){}}
+
+/* ---------- Grille ---------- */
+const grid=$('#grid');
+ORDER.forEach((day,i)=>{const t=now();const c=document.createElement('div');c.className='cell'+(day>=24?' big':'');c.dataset.day=day;
+  c.innerHTML=`<div class="inside">${DAYS[day].icon}</div><div class="door c${i%4}" role="button" aria-label="Case du ${day} décembre"><span>${day}</span></div>`;
+  if(opened.has(day))c.classList.add('open');if(!openable(day))c.classList.add('locked');if(t.m===11&&day===t.d)c.classList.add('today');
+  c.addEventListener('click',()=>tap(c,day));grid.appendChild(c)});
+if(TEST){const b=$('#testBadge');b.textContent=`Mode test : on fait comme si on était le ${fake} décembre`;b.classList.remove('hidden')}
+
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+
+function tap(cell,day){Snd.unlock();
+  if(!openable(day)){cell.classList.remove('shake');void cell.offsetWidth;cell.classList.add('shake');Snd.bonk();const t=now();
+    if(t.m===11){const n=day-t.d;toast(n===1?"Patience… encore 1 dodo ! 😴":`Patience… encore ${n} dodos ! 😴`)}else toast("Le calendrier commence le 1er décembre ! 🎄");return}
+  const was=cell.classList.contains('open');cell.classList.add('open');opened.add(day);save();
+  if(was)show(day,cell);else{Snd.door();setTimeout(()=>show(day,cell),550)}}
+
+/* ---------- Fenêtre surprise ---------- */
+function burst(x,y){const ch=['✨','⭐','❄️','🌟'];for(let i=0;i<16;i++){const s=document.createElement('span');s.className='spark';s.textContent=ch[i%4];document.body.appendChild(s);const a=Math.PI*2*i/16,v=R(80,170);
+  s.animate([{transform:`translate(${x}px,${y}px) scale(.4)`,opacity:1},{transform:`translate(${x+Math.cos(a)*v}px,${y+Math.sin(a)*v}px) scale(1.2)`,opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>s.remove()}}
+
+function show(day,cell){const d=DAYS[day],st=$('#stage'),foot=$('#foot');
+  close(true);$('#cardHead').textContent=day===25?'25 décembre':`Jour ${day}`;st.removeAttribute('style');st.innerHTML='';
+  $('#overlay').classList.add('show');
+  const r=cell.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;burst(cx,cy);
+  const card=$('#card'),cr=card.getBoundingClientRect();const dx=cx-(cr.left+cr.width/2),dy=cy-(cr.top+cr.height/2);
+  card.animate([{transform:`translate(${dx}px,${dy}px) scale(.08) rotate(-25deg)`,opacity:.4},{transform:'none',opacity:1}],{duration:700,easing:'cubic-bezier(.2,1.35,.4,1)'});
+  Snd.pop();
+  if(d.type==='blague'){st.className='stage paper';foot.innerHTML='<button class="btn ghost" id="fermer">Fermer</button>';
+    st.innerHTML=`<div class="center"><div class="big-emoji bounce">${d.icon}</div><div class="label">Devinette</div><p class="q">${d.q}</p><button class="btn" id="rev">Voir la réponse 🤔</button><p class="a hidden" id="ans">${d.a}</p></div>`;
+    Snd.sparkle(.3);$('#rev').onclick=()=>{$('#rev').classList.add('hidden');const a=$('#ans');a.classList.remove('hidden');a.classList.add('popin');Snd.laugh();Snd.sparkle(.4)}}
+  else if(d.type==='fait'){st.className='stage paper';foot.innerHTML='<button class="btn" id="fermer">Fermer</button>';
+    st.innerHTML=`<div class="center"><div class="big-emoji bounce">${d.icon}</div><div class="label">Le savais-tu ?</div><p class="fact fadein" style="animation-delay:.4s">${d.t}</p></div>`;Snd.sparkle(.3)}
+  else{const A=ANIMS[d.key];foot.innerHTML=`<p>${A.cap}</p><button class="btn" id="fermer">Fermer</button>`;later(()=>A.run(st),250)}
+  $('#fermer').onclick=()=>close()}
+
+function close(silent){session++;timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];if(!silent){Snd.hush();$('#overlay').classList.remove('show');$('#stage').innerHTML=''}}
+$('#x').onclick=()=>close();
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')close()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('#overlay').classList.contains('show'))close()});
+
+/* ---------- Neige de fond ---------- */
+(()=>{const cv=$('#snow'),g=cv.getContext('2d');let W,H,fl=[];function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}size();addEventListener('resize',size);
+  for(let i=0;i<70;i++)fl.push({x:R(0,1),y:R(0,1),r:R(1,3.2),s:R(.3,1),w:R(0,6.28)});
+  (function loop(){g.clearRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.85)';for(const f of fl){f.y+=f.s*.0012;f.w+=.02;if(f.y>1.02){f.y=-.02;f.x=R(0,1)}g.beginPath();g.arc(f.x*W+Math.sin(f.w)*8,f.y*H,f.r,0,6.28);g.fill()}requestAnimationFrame(loop)})()})();
+
+/* ---------- Hors ligne ---------- */
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
